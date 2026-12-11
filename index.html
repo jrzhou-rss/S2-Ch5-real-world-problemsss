@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聯立二元一次方程｜中學生互動應用題學習館</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- KaTeX CSS & JS (含離線優雅降級機制) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F8F4',
+            card: '#FFFFFF',
+            warm: '#F3F1EA',
+            ink: '#2D3748',
+            muted: '#64748B',
+            sage: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              500: '#38A169',
+              600: '#2F855A',
+              700: '#276749',
+            },
+            amber: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#D69E2E',
+              600: '#B7791F',
+            },
+            coral: {
+              50: '#FFF5F5',
+              100: '#FED7D7',
+              500: '#E53E3E',
+              600: '#C53030',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F9F8F4;
+      color: #2D3748;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 柔和紙張微質感與平滑過渡 */
+    .soft-shadow {
+      box-shadow: 0 6px 24px -4px rgba(45, 55, 72, 0.06), 0 2px 6px -1px rgba(45, 55, 72, 0.04);
+    }
+
+    .card-transition {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 慶祝星星與彩帶動畫 */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-90px) scale(1.25) rotate(25deg); opacity: 0; }
+    }
+    .confetti-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUp 1.1s ease-out forwards;
+    }
+
+    /* 輕微搖晃提示動畫 */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-gentle-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F3F1EA; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* KaTeX 微調 */
+    .katex { font-size: 1.08em; }
+
+    /* 虛擬數學鍵盤按鍵手感 */
+    .math-key {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .math-key:active {
+      transform: scale(0.94);
+    }
+
+    /* 當前作用中輸入框的柔和焦點框 */
+    .active-target-box {
+      border-color: #38A169 !important;
+      background-color: #FFFFFF !important;
+      box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.16);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- 頂部導覽與學習狀態列 -->
+  <header class="sticky top-0 z-30 bg-[#F9F8F4]/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-sm font-bold text-lg">
+          x,y
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-ink tracking-tight">聯立二元一次方程・互動學習館</h1>
+          <p class="text-xs text-muted hidden sm:block">從生活語句翻譯到消元法實戰，一步步輕鬆掌握</p>
+        </div>
+      </div>
+
+      <!-- 狀態統計與待完成題目箱按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 星星積分 -->
+        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-stone-200/80 shadow-xs" title="累積獲得星星">
+          <span class="text-amber-500 text-base">★</span>
+          <span id="stat-stars" class="font-bold text-sm text-ink">0</span>
+        </div>
+
+        <!-- 連勝徽章 -->
+        <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-stone-200/80 shadow-xs" title="連續答對次數">
+          <span class="text-orange-500 text-sm">🔥</span>
+          <span id="stat-streak" class="font-bold text-sm text-ink">0</span>
+          <span class="text-xs text-muted hidden md:inline">連勝</span>
+        </div>
+
+        <!-- 待完成題目箱（錯題/跳過回顧） -->
+        <button id="open-backlog-btn" onclick="toggleBacklogDrawer(true)"
+          class="relative flex items-center gap-2 bg-white hover:bg-amber-50 text-ink border border-stone-200 hover:border-amber-300 px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer shadow-xs">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <span>待完成題目箱</span>
+          <span id="backlog-badge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-amber-500 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 兩大核心學習模組分頁切換 -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3">
+      <div class="grid grid-cols-2 gap-2 p-1.5 bg-warm rounded-2xl border border-stone-200/70">
+        <button id="tab-part1" onclick="switchMode('part1')"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-sage-700 shadow-xs">
+          <span class="w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold">1</span>
+          <span>單句翻譯機：建立方程</span>
+        </button>
+        <button id="tab-part2" onclick="switchMode('part2')"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-medium transition cursor-pointer text-muted hover:text-ink">
+          <span class="w-6 h-6 rounded-full bg-stone-200/80 text-stone-600 text-xs flex items-center justify-center font-bold">2</span>
+          <span>實戰解題館：完整應用題</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ==================== 第一部分：單句翻譯機 ==================== -->
+    <section id="section-part1" class="space-y-6">
+      <!-- 難度與自動進階控制列 -->
+      <div class="bg-card rounded-3xl p-4 sm:p-5 soft-shadow border border-stone-100 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">第一部分・語句轉數學式</div>
+          <h2 class="text-base sm:text-lg font-bold text-ink">選擇難度等級（由淺入深）</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setPart1Level(1)" data-p1-lvl="1" class="p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">Lv.1 和差與購物</button>
+          <button onclick="setPart1Level(2)" data-p1-lvl="2" class="p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">Lv.2 大小與年齡差</button>
+          <button onclick="setPart1Level(3)" data-p1-lvl="3" class="p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">Lv.3 倍數關係</button>
+          <button onclick="setPart1Level(4)" data-p1-lvl="4" class="p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">Lv.4 倍數加減綜合</button>
+        </div>
+      </div>
+
+      <!-- 題目主卡片 -->
+      <div id="p1-card" class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-stone-100 space-y-6 card-transition">
+        <!-- 題目標籤與重新出題 -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="p1-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-sage-50 text-sage-700 border border-sage-200">Level 1・基礎和差</span>
+            <span id="p1-retry-tag" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">重溫挑戰中</span>
+          </div>
+          <button onclick="generatePart1Question(true)" class="text-xs sm:text-sm text-muted hover:text-sage-600 flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            換一題類似的
+          </button>
+        </div>
+
+        <!-- 題目情境框：問題句在上方，設句在下方 -->
+        <div class="bg-warm/80 rounded-2xl p-5 sm:p-6 border border-stone-200/70 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-sage-700 mb-1.5 flex items-center gap-1.5">
+              <span>📖 問題句（請將此句翻譯成二元一次方程）</span>
+            </div>
+            <p id="p1-sentence" class="text-xl sm:text-2xl font-bold text-ink leading-relaxed tracking-wide"></p>
+          </div>
+          <div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-sage-700 border border-stone-200/80">📌 設句</span>
+            <div id="p1-vars" class="text-base sm:text-lg font-medium text-ink"></div>
+          </div>
+        </div>
+
+        <!-- 方程輸入框與專用數學虛擬鍵盤（桌面並排、手機上下） -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- 輸入與即時預覽 -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="p1-input" class="text-sm font-bold text-ink flex items-center gap-1.5">
+                <span>輸入你建立的方程式：</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200">鍵盤輸入中</span>
+              </label>
+              <span class="text-xs text-muted">支援等價寫法（如 <span class="math-inline">$x - y = 3$</span> 或 <span class="math-inline">$x = y + 3$</span>）</span>
+            </div>
+
+            <div class="bg-[#F9F8F4] p-4 rounded-2xl border-2 border-sage-500/70 active-target-box space-y-2.5">
+              <input id="p1-input" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="點擊右側鍵盤輸入"
+                onfocus="setActiveTarget('p1-input')"
+                oninput="updateLivePreview('p1-input', 'p1-preview')"
+                onkeydown="if(event.key==='Enter') checkPart1()"
+                class="w-full px-4 py-3 text-lg sm:text-xl font-mono bg-white border border-stone-200 focus:border-sage-500 rounded-xl outline-none transition" />
+              <!-- 即時 LaTeX 預覽 -->
+              <div class="flex items-center gap-2 text-sm text-muted min-h-[28px] px-1">
+                <span>預覽算式：</span>
+                <span id="p1-preview" class="text-ink font-medium text-base">尚未輸入</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 專用數學虛擬鍵盤容器 -->
+          <div class="lg:col-span-5">
+            <div id="p1-keypad-mount"></div>
+          </div>
+        </div>
+
+        <!-- 漸進式提示區 -->
+        <div id="p1-hints-box" class="hidden space-y-2 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-sm text-ink">
+          <div id="p1-hint-1" class="hidden flex items-start gap-2">
+            <span class="font-bold text-amber-600 shrink-0">💡 提示 1：</span>
+            <span id="p1-hint-1-text"></span>
+          </div>
+          <div id="p1-hint-2" class="hidden flex items-start gap-2 pt-2 border-t border-amber-200/60">
+            <span class="font-bold text-amber-600 shrink-0">🔑 提示 2：</span>
+            <span id="p1-hint-2-text"></span>
+          </div>
+        </div>
+
+        <!-- 回饋訊息區 -->
+        <div id="p1-feedback" class="hidden rounded-2xl p-4 sm:p-5 text-sm sm:text-base transition"></div>
+
+        <!-- 操作按鈕列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="showPart1Hint()" id="p1-hint-btn"
+              class="px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-semibold transition cursor-pointer">
+              💡 需要一點提示
+            </button>
+            <button type="button" onclick="skipPart1()"
+              class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-muted hover:text-ink text-sm font-medium transition cursor-pointer">
+              暫時跳過，稍後再戰 ⏭
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="p1-submit-btn" onclick="checkPart1()"
+              class="px-6 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm sm:text-base shadow-sm hover:shadow transition cursor-pointer">
+              檢查答案 ✓
+            </button>
+            <button type="button" id="p1-next-btn" onclick="nextPart1AfterSuccess()" class="hidden px-6 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+              下一題挑戰 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第二部分：實戰解題館 ==================== -->
+    <section id="section-part2" class="hidden space-y-6">
+      <!-- 難度選擇列 -->
+      <div class="bg-card rounded-3xl p-4 sm:p-5 soft-shadow border border-stone-100 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">第二部分・完整應用題解題</div>
+          <h2 class="text-base sm:text-lg font-bold text-ink">選擇消元法難度（循序漸進）</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setPart2Level(1)" data-p2-lvl="1" class="p2-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">難度 1・代入消元法</button>
+          <button onclick="setPart2Level(2)" data-p2-lvl="2" class="p2-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">難度 2・直接加減消元</button>
+          <button onclick="setPart2Level(3)" data-p2-lvl="3" class="p2-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer">難度 3・倍增加減消元</button>
+        </div>
+      </div>
+
+      <!-- 解題主卡片 -->
+      <div id="p2-card" class="bg-card rounded-3xl p-6 sm:p-8 soft-shadow border border-stone-100 space-y-6 card-transition">
+        <!-- 題目標籤與重新出題 -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="p2-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-sage-50 text-sage-700 border border-sage-200">難度 1・代入消元法</span>
+            <span id="p2-retry-tag" class="hidden px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">重溫挑戰中</span>
+          </div>
+          <button onclick="generatePart2Question(true)" class="text-xs sm:text-sm text-muted hover:text-sage-600 flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            換一題新的
+          </button>
+        </div>
+
+        <!-- 完整應用題題幹：問題句在最上方，緊接設句在下方 -->
+        <div class="bg-warm/70 rounded-2xl p-5 sm:p-6 border border-stone-200/70 space-y-3.5">
+          <div>
+            <div class="text-xs font-bold text-sage-700 tracking-wide mb-1.5">📖 問題句（應用題情境）</div>
+            <p id="p2-story" class="text-lg sm:text-xl font-bold text-ink leading-relaxed"></p>
+          </div>
+          <div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center gap-2 text-sm sm:text-base text-ink/90">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-sage-700 border border-stone-200/80">📌 設句</span>
+            <span id="p2-vars" class="font-medium text-ink"></span>
+          </div>
+        </div>
+
+        <!-- 步驟一：建立兩條方程（左側：方程1與方程2上下放置；右側：專用數學虛擬鍵盤） -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h3 class="font-bold text-base text-ink">步驟一：根據題意列出兩條二元一次方程</h3>
+            </div>
+            <span class="text-xs text-muted">先點選左側「方程 ①」或「方程 ②」，再用右側數學鍵盤輸入</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+            <!-- 左側欄位：方程 ① 與 方程 ② 上下垂直排列 -->
+            <div class="md:col-span-7 flex flex-col justify-between gap-4">
+              <!-- 方程 (1) -->
+              <div id="p2-box-eq1" onclick="focusInputBox('p2-eq1')"
+                class="bg-[#F9F8F4] p-4 rounded-2xl border-2 border-stone-200/90 space-y-2 transition cursor-text">
+                <div class="flex items-center justify-between">
+                  <label for="p2-eq1" class="text-sm font-bold text-ink flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sage-100 text-sage-700 text-xs font-bold">1</span>
+                    <span>方程 ①</span>
+                  </label>
+                  <span id="p2-badge-eq1" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-500 text-white">目前輸入框</span>
+                </div>
+                <input id="p2-eq1" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="點擊右側鍵盤輸入"
+                  onfocus="setActiveTarget('p2-eq1')"
+                  oninput="updateLivePreview('p2-eq1', 'p2-eq1-preview')"
+                  class="w-full px-3.5 py-2.5 font-mono text-base sm:text-lg bg-white border border-stone-300 focus:border-sage-500 rounded-xl outline-none transition" />
+                <div class="text-xs text-muted min-h-[22px] flex items-center gap-1.5">
+                  <span>預覽：</span>
+                  <span id="p2-eq1-preview" class="text-ink font-medium text-sm">—</span>
+                </div>
+              </div>
+
+              <!-- 方程 (2) -->
+              <div id="p2-box-eq2" onclick="focusInputBox('p2-eq2')"
+                class="bg-[#F9F8F4] p-4 rounded-2xl border-2 border-stone-200/90 space-y-2 transition cursor-text">
+                <div class="flex items-center justify-between">
+                  <label for="p2-eq2" class="text-sm font-bold text-ink flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-stone-200 text-ink text-xs font-bold">2</span>
+                    <span>方程 ②</span>
+                  </label>
+                  <span id="p2-badge-eq2" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-500 text-white">目前輸入框</span>
+                </div>
+                <input id="p2-eq2" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="點擊右側鍵盤輸入"
+                  onfocus="setActiveTarget('p2-eq2')"
+                  oninput="updateLivePreview('p2-eq2', 'p2-eq2-preview')"
+                  class="w-full px-3.5 py-2.5 font-mono text-base sm:text-lg bg-white border border-stone-300 focus:border-sage-500 rounded-xl outline-none transition" />
+                <div class="text-xs text-muted min-h-[22px] flex items-center gap-1.5">
+                  <span>預覽：</span>
+                  <span id="p2-eq2-preview" class="text-ink font-medium text-sm">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側欄位：專用數學虛擬鍵盤 -->
+            <div class="md:col-span-5 flex flex-col">
+              <div id="p2-keypad-mount" class="h-full"></div>
+            </div>
+          </div>
+
+          <!-- 步驟一獨立檢查按鈕與專屬回饋區 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div id="p2-eq-feedback" class="hidden flex-1 rounded-2xl px-4 py-3 text-sm transition"></div>
+            <button type="button" id="p2-check-eq-btn" onclick="checkPart2EquationsOnly()"
+              class="ml-auto px-4 py-2.5 rounded-2xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-300 font-bold text-sm transition cursor-pointer shrink-0">
+              檢查聯立方程 ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- 步驟二：求解 x 與 y -->
+        <div class="space-y-4 pt-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-sage-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-base text-ink">步驟二：解聯立方程，求出未知數的值（點擊數值欄並用上方鍵盤輸入）</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="p2-box-ansx" onclick="focusInputBox('p2-ans-x')"
+              class="flex items-center gap-3 bg-[#F9F8F4] px-4 py-3 rounded-2xl border-2 border-stone-200/80 transition cursor-text">
+              <span class="font-bold text-lg text-ink shrink-0">$x =$</span>
+              <input id="p2-ans-x" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="點擊上方鍵盤輸入"
+                onfocus="setActiveTarget('p2-ans-x')"
+                onkeydown="if(event.key==='Enter') checkPart2()"
+                class="w-full px-3 py-2 font-mono text-base bg-white border border-stone-300 focus:border-sage-500 rounded-xl outline-none" />
+              <span id="p2-unit-x" class="text-sm text-muted shrink-0"></span>
+            </div>
+
+            <div id="p2-box-ansy" onclick="focusInputBox('p2-ans-y')"
+              class="flex items-center gap-3 bg-[#F9F8F4] px-4 py-3 rounded-2xl border-2 border-stone-200/80 transition cursor-text">
+              <span class="font-bold text-lg text-ink shrink-0">$y =$</span>
+              <input id="p2-ans-y" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="點擊上方鍵盤輸入"
+                onfocus="setActiveTarget('p2-ans-y')"
+                onkeydown="if(event.key==='Enter') checkPart2()"
+                class="w-full px-3 py-2 font-mono text-base bg-white border border-stone-300 focus:border-sage-500 rounded-xl outline-none" />
+              <span id="p2-unit-y" class="text-sm text-muted shrink-0"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 漸進式提示區 -->
+        <div id="p2-hints-box" class="hidden space-y-2 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-sm text-ink">
+          <div id="p2-hint-1" class="hidden flex items-start gap-2">
+            <span class="font-bold text-amber-600 shrink-0">💡 提示 1（列式方向）：</span>
+            <span id="p2-hint-1-text"></span>
+          </div>
+          <div id="p2-hint-2" class="hidden flex items-start gap-2 pt-2 border-t border-amber-200/60">
+            <span class="font-bold text-amber-600 shrink-0">🔑 提示 2（消元技巧）：</span>
+            <span id="p2-hint-2-text"></span>
+          </div>
+        </div>
+
+        <!-- 回饋訊息區 -->
+        <div id="p2-feedback" class="hidden rounded-2xl p-4 sm:p-5 text-sm sm:text-base transition"></div>
+
+        <!-- 完整解題步驟展開區 -->
+        <div id="p2-solution-box" class="hidden bg-sage-50/60 border border-sage-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sage-800 flex items-center gap-2">
+              <span>📝 完整標準解題步驟</span>
+              <span id="p2-method-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-sage-200/70 text-sage-800"></span>
+            </h4>
+          </div>
+          <div id="p2-solution-steps" class="space-y-2 text-sm sm:text-base text-ink leading-relaxed"></div>
+        </div>
+
+        <!-- 操作按鈕列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="showPart2Hint()" id="p2-hint-btn"
+              class="px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-semibold transition cursor-pointer">
+              💡 需要提示
+            </button>
+            <button type="button" onclick="togglePart2Solution()"
+              class="px-4 py-2.5 rounded-2xl bg-white hover:bg-stone-50 text-sage-700 border border-sage-200 text-sm font-medium transition cursor-pointer">
+              📖 查看解法步驟
+            </button>
+            <button type="button" onclick="skipPart2()"
+              class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-muted hover:text-ink text-sm font-medium transition cursor-pointer">
+              暫時跳過 ⏭
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="p2-submit-btn" onclick="checkPart2()"
+              class="px-6 py-3 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm sm:text-base shadow-sm hover:shadow transition cursor-pointer">
+              提交解答 ✓
+            </button>
+            <button type="button" id="p2-next-btn" onclick="nextPart2AfterSuccess()" class="hidden px-6 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+              下一題挑戰 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾學習小貼士 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-muted">
+    小秘訣：寫完方程後，可以把求出的 $x$ 和 $y$ 代回題目文字中驗算，看看是否完全符合題意喔！
+  </footer>
+
+  <!-- ==================== 待完成題目箱（側邊抽屜 / 彈窗） ==================== -->
+  <div id="backlog-overlay" onclick="toggleBacklogDrawer(false)" class="fixed inset-0 bg-stone-900/30 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="backlog-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#F9F8F4] shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-stone-200">
+    <div class="p-5 bg-white border-b border-stone-200 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">📌</span>
+        <div>
+          <h3 class="font-bold text-base text-ink">待完成題目箱</h3>
+          <p class="text-xs text-muted">曾跳過或尚未答對的題目都會收錄在這裡</p>
+        </div>
+      </div>
+      <button onclick="toggleBacklogDrawer(false)" class="p-2 rounded-xl hover:bg-stone-100 text-muted hover:text-ink transition cursor-pointer" aria-label="關閉">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="backlog-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- 動態填入待完成題目卡片 -->
+    </div>
+
+    <div class="p-4 bg-white border-t border-stone-200 text-xs text-muted text-center">
+      點擊任意題目即可立即跳轉回去重新挑戰，答對後會自動移出清單！
+    </div>
+  </aside>
+
+  <!-- JavaScript 核心邏輯 -->
+  <script>
+    /*************************************************************************
+     * 1. 全域狀態與正向/溫柔回饋語錄
+     *************************************************************************/
+    const state = {
+      mode: 'part1', // 'part1' | 'part2'
+      stars: 0,
+      streak: 0,
+      p1Level: 1,
+      p2Level: 1,
+      p1Current: null,
+      p2Current: null,
+      p1HintStep: 0,
+      p2HintStep: 0,
+      p1Solved: false,
+      p2Solved: false,
+      activeInputId: 'p1-input', // 記錄目前鍵盤輸入目標輸入框
+      backlog: [] // 儲存跳過或答錯尚未完成的題目物件
+    };
+
+    const PRAISE_MESSAGES = [
+      '太棒了！你精準抓住了題目的關鍵字眼！',
+      '邏輯超清晰，數學翻譯能力滿分！',
+      '完全正確！你的代數思維越來越敏銳了！',
+      '漂亮！一步一步穩紮穩打，繼續保持這股氣勢！',
+      '太厲害了！這題難不倒你，給你一顆閃亮星星！'
+    ];
+
+    const ENCOURAGE_MESSAGES = [
+      '差一點點就成功了，別氣餒，我們一起來看看哪裡可以調整～',
+      '很有想法喔！再仔細核對一下題目裡的數量關係和運算符號，再試一次吧！',
+      '沒關係，學習數學就是從嘗試中進步的！可以先點開「提示」找找靈感喔～',
+      '方向很接近了！檢查一下正負號或未知數的位置，你一定可以解出來的！'
+    ];
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    /*************************************************************************
+     * 2. KaTeX 數學渲染封裝（支援離線/延遲優雅降級）
+     *************************************************************************/
+    function renderMathInElementSafe(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          fallbackRenderPlainMath(el);
+        }
+      } else {
+        // 若 CDN 尚未載入完成，延遲重試一次，同時做基本格式美化
+        setTimeout(() => {
+          if (typeof renderMathInElement === 'function') {
+            renderMathInElement(el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+          } else {
+            fallbackRenderPlainMath(el);
+          }
+        }, 400);
+      }
+    }
+
+    function fallbackRenderPlainMath(el) {
+      el.innerHTML = el.innerHTML.replace(/\$([^$]+)\$/g, '<span class="font-serif italic font-semibold text-ink">$1</span>');
+    }
+
+    function updateLivePreview(inputId, previewId) {
+      const val = document.getElementById(inputId).value.trim();
+      const previewEl = document.getElementById(previewId);
+      if (!val) {
+        previewEl.textContent = '尚未輸入';
+        return;
+      }
+      // 簡單美化乘號與減號供預覽
+      const formatted = val.replace(/\*/g, '\\times ');
+      previewEl.innerHTML = `$${formatted}$`;
+      renderMathInElementSafe(previewEl);
+    }
+
+    function insertToken(inputId, token) {
+      const input = document.getElementById(inputId);
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      const text = input.value;
+      input.value = text.slice(0, start) + token + text.slice(end);
+      // iPadOS Safari 若在非使用者直接點擊 input 的事件中呼叫 .focus()，偶爾仍會觸發系統鍵盤，
+      // 因此僅在目前焦點不在該 input 時才設為 preventScroll 聚焦，或直接更新選取位置
+      if (document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+      }
+      const newPos = start + token.length;
+      input.setSelectionRange(newPos, newPos);
+      input.dispatchEvent(new Event('input'));
+    }
+
+    function clearInput(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input || input.disabled) return;
+      input.value = '';
+      if (document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+      }
+      input.dispatchEvent(new Event('input'));
+    }
+
+    function backspaceInput(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input || input.disabled) return;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      const text = input.value;
+      if (start !== end) {
+        input.value = text.slice(0, start) + text.slice(end);
+        if (document.activeElement !== input) {
+          input.focus({ preventScroll: true });
+        }
+        input.setSelectionRange(start, start);
+      } else if (start > 0) {
+        input.value = text.slice(0, start - 1) + text.slice(start);
+        if (document.activeElement !== input) {
+          input.focus({ preventScroll: true });
+        }
+        input.setSelectionRange(start - 1, start - 1);
+      } else if (document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+      }
+      input.dispatchEvent(new Event('input'));
+    }
+
+    /*************************************************************************
+     * 專用數學虛擬鍵盤產生器與焦點管理
+     *************************************************************************/
+    function buildMathKeypadHTML(scope) {
+      // scope: 'part1' 或 'part2'
+      return `
+        <div class="bg-warm/90 p-3.5 sm:p-4 rounded-2xl border border-stone-200/90 space-y-2.5 h-full flex flex-col justify-between select-none">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-xs font-bold text-sage-700 flex items-center gap-1">
+              <span>⌨️ 數學專用鍵盤</span>
+            </span>
+            <span id="${scope}-target-label" class="text-[11px] font-medium text-muted">
+              ${scope === 'part1' ? '目標：方程式' : '目標：方程 ①'}
+            </span>
+          </div>
+
+          <!-- 第一排：未知數與運算符號 (x, y, +, -, =) -->
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', 'x')"
+              class="math-key py-2.5 rounded-xl bg-sage-50 hover:bg-sage-100 border border-sage-200 font-serif italic font-bold text-lg text-sage-700 shadow-2xs cursor-pointer">x</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', 'y')"
+              class="math-key py-2.5 rounded-xl bg-sage-50 hover:bg-sage-100 border border-sage-200 font-serif italic font-bold text-lg text-sage-700 shadow-2xs cursor-pointer">y</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '+')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-lg text-ink shadow-2xs cursor-pointer">+</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '-')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-lg text-ink shadow-2xs cursor-pointer">−</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '=')"
+              class="math-key py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 font-mono font-bold text-lg text-amber-700 shadow-2xs cursor-pointer">=</button>
+          </div>
+
+          <!-- 數字鍵區 1-9, 0, 退格, 清空 -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '7')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">7</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '8')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">8</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '9')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">9</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadAction('${scope}', 'backspace')" title="退格刪除"
+              class="math-key py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 font-bold text-sm text-ink shadow-2xs cursor-pointer">⌫ 退格</button>
+
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '4')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">4</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '5')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">5</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '6')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">6</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadAction('${scope}', 'clear')" title="清空目前欄位"
+              class="math-key py-2.5 rounded-xl bg-coral-50 hover:bg-coral-100 border border-coral-200 font-bold text-sm text-coral-600 shadow-2xs cursor-pointer">AC 清空</button>
+
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '1')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">1</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '2')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">2</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '3')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">3</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="handleKeypadPress('${scope}', '0')"
+              class="math-key py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 font-mono font-bold text-base text-ink shadow-2xs cursor-pointer">0</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function mountMathKeypads() {
+      const p1Mount = document.getElementById('p1-keypad-mount');
+      const p2Mount = document.getElementById('p2-keypad-mount');
+      if (p1Mount) p1Mount.innerHTML = buildMathKeypadHTML('part1');
+      if (p2Mount) p2Mount.innerHTML = buildMathKeypadHTML('part2');
+    }
+
+    function setActiveTarget(inputId) {
+      state.activeInputId = inputId;
+
+      // 更新第二部分的視覺焦點外框與標籤提示
+      const p2Boxes = {
+        'p2-eq1': { box: 'p2-box-eq1', badge: 'p2-badge-eq1', label: '目標：方程 ①' },
+        'p2-eq2': { box: 'p2-box-eq2', badge: 'p2-badge-eq2', label: '目標：方程 ②' },
+        'p2-ans-x': { box: 'p2-box-ansx', badge: null, label: '目標：x 的數值' },
+        'p2-ans-y': { box: 'p2-box-ansy', badge: null, label: '目標：y 的數值' }
+      };
+
+      Object.keys(p2Boxes).forEach(key => {
+        const cfg = p2Boxes[key];
+        const boxEl = document.getElementById(cfg.box);
+        const badgeEl = cfg.badge ? document.getElementById(cfg.badge) : null;
+        if (boxEl) {
+          if (key === inputId) {
+            boxEl.classList.add('active-target-box');
+          } else {
+            boxEl.classList.remove('active-target-box');
+          }
+        }
+        if (badgeEl) {
+          badgeEl.classList.toggle('hidden', key !== inputId);
+        }
+      });
+
+      const p2Label = document.getElementById('part2-target-label');
+      if (p2Label && p2Boxes[inputId]) {
+        p2Label.textContent = p2Boxes[inputId].label;
+      }
+    }
+
+    function focusInputBox(inputId) {
+      const el = document.getElementById(inputId);
+      if (el && !el.disabled) {
+        el.focus();
+        setActiveTarget(inputId);
+      }
+    }
+
+    function getTargetInputForScope(scope) {
+      if (scope === 'part1') return 'p1-input';
+      const validP2 = ['p2-eq1', 'p2-eq2', 'p2-ans-x', 'p2-ans-y'];
+      if (validP2.includes(state.activeInputId)) return state.activeInputId;
+      return 'p2-eq1';
+    }
+
+    function handleKeypadPress(scope, token) {
+      const targetId = getTargetInputForScope(scope);
+      setActiveTarget(targetId);
+      const input = document.getElementById(targetId);
+      if (!input || input.disabled) return;
+      insertToken(targetId, token);
+    }
+
+    function handleKeypadAction(scope, action) {
+      const targetId = getTargetInputForScope(scope);
+      setActiveTarget(targetId);
+      if (action === 'backspace') {
+        backspaceInput(targetId);
+      } else if (action === 'clear') {
+        clearInput(targetId);
+      }
+    }
+
+    /*************************************************************************
+     * 3. 智慧線性方程解析器與等價判定引擎
+     *************************************************************************/
+    function parseLinearSide(exprStr) {
+      let s = exprStr.replace(/\s+/g, '')
+                     .replace(/（/g, '(').replace(/）/g, ')')
+                     .replace(/＋/g, '+').replace(/－/g, '-').replace(/−/g, '-')
+                     .replace(/＝/g, '=')
+                     .replace(/Ｘ/g, 'x').replace(/X/g, 'x')
+                     .replace(/Ｙ/g, 'y').replace(/Y/g, 'y');
+
+      if (!s) return null;
+      if (!/^[0-9xy+\-.()]+$/.test(s)) return null;
+
+      // 展開簡單括號 a(bx+cy+d)
+      s = s.replace(/([+-]?\d*\.?\d*)\(([^()]+)\)/g, (_, outerCoeff, inner) => {
+        let mult = 1;
+        if (outerCoeff === '-' ) mult = -1;
+        else if (outerCoeff === '' || outerCoeff === '+') mult = 1;
+        else mult = parseFloat(outerCoeff);
+        if (isNaN(mult)) return 'INVALID';
+
+        const innerParsed = parseFlatLinear(inner);
+        if (!innerParsed) return 'INVALID';
+
+        const ax = mult * innerParsed.a;
+        const by = mult * innerParsed.b;
+        const c = mult * innerParsed.c;
+        let rebuilt = '';
+        if (ax !== 0) rebuilt += (ax >= 0 ? '+' : '') + ax + 'x';
+        if (by !== 0) rebuilt += (by >= 0 ? '+' : '') + by + 'y';
+        if (c !== 0) rebuilt += (c >= 0 ? '+' : '') + c;
+        return rebuilt || '+0';
+      });
+
+      if (s.includes('INVALID') || s.includes('(') || s.includes(')')) return null;
+      return parseFlatLinear(s);
+    }
+
+    function parseFlatLinear(s) {
+      if (!s) return null;
+      if (s[0] !== '+' && s[0] !== '-') s = '+' + s;
+      const tokens = s.match(/[+-][^+-]+/g);
+      if (!tokens || tokens.join('') !== s) return null;
+
+      let a = 0, b = 0, c = 0;
+      for (const tok of tokens) {
+        if (tok.endsWith('x')) {
+          const coeffStr = tok.slice(0, -1);
+          if (coeffStr === '+') a += 1;
+          else if (coeffStr === '-') a -= 1;
+          else {
+            const v = parseFloat(coeffStr);
+            if (isNaN(v)) return null;
+            a += v;
+          }
+        } else if (tok.endsWith('y')) {
+          const coeffStr = tok.slice(0, -1);
+          if (coeffStr === '+') b += 1;
+          else if (coeffStr === '-') b -= 1;
+          else {
+            const v = parseFloat(coeffStr);
+            if (isNaN(v)) return null;
+            b += v;
+          }
+        } else {
+          if (tok.includes('x') || tok.includes('y')) return null;
+          const v = parseFloat(tok);
+          if (isNaN(v)) return null;
+          c += v;
+        }
+      }
+      return { a, b, c };
+    }
+
+    function parseEquation(eqStr) {
+      if (!eqStr || typeof eqStr !== 'string') return null;
+      const normalized = eqStr.replace(/＝/g, '=');
+      const parts = normalized.split('=');
+      if (parts.length !== 2) return null;
+
+      const left = parseLinearSide(parts[0]);
+      const right = parseLinearSide(parts[1]);
+      if (!left || !right) return null;
+
+      // 化為標準形 Ax + By = C
+      const A = left.a - right.a;
+      const B = left.b - right.b;
+      const C = right.c - left.c;
+
+      if (Math.abs(A) < 1e-9 && Math.abs(B) < 1e-9) return null;
+      return { A, B, C };
+    }
+
+    function areEquationsEquivalent(userStr, target) {
+      const u = parseEquation(userStr);
+      if (!u) return { valid: false, equal: false };
+
+      let ratio = null;
+      if (Math.abs(target.A) > 1e-9) {
+        if (Math.abs(u.A) < 1e-9) return { valid: true, equal: false };
+        ratio = u.A / target.A;
+      } else {
+        if (Math.abs(u.B) < 1e-9) return { valid: true, equal: false };
+        ratio = u.B / target.B;
+      }
+
+      const eps = 1e-6;
+      const eqA = Math.abs(u.A - ratio * target.A) < eps;
+      const eqB = Math.abs(u.B - ratio * target.B) < eps;
+      const eqC = Math.abs(u.C - ratio * target.C) < eps;
+
+      return { valid: true, equal: eqA && eqB && eqC };
+    }
+
+    /*************************************************************************
+     * 4. 第一部分：動態文字應用題生成器（Lv.1 ～ Lv.4）
+     *************************************************************************/
+    function buildPart1Question(level) {
+      const id = 'P1-' + Date.now() + '-' + randInt(100, 999);
+
+      if (level === 1) {
+        const templates = [
+          () => {
+            const sum = randInt(12, 45);
+            return {
+              id, level, levelName: 'Lv.1・基礎和差',
+              sentence: `兩數字之和為 $${sum}$。`,
+              vars: '設這兩個數分別為 $x$ 和 $y$。',
+              target: { A: 1, B: 1, C: sum },
+              displayEq: `x + y = ${sum}`,
+              hints: [
+                '「和」在數學中代表「相加（$+$）」。',
+                `把兩個數 $x$ 與 $y$ 加起來等於 $${sum}$，即 $${'x + y = ' + sum}$。`
+              ]
+            };
+          },
+          () => {
+            const diff = randInt(3, 18);
+            return {
+              id, level, levelName: 'Lv.1・基礎和差',
+              sentence: `兩數之差為 $${diff}$。`,
+              vars: '設較大的數為 $x$，較小的數為 $y$。',
+              target: { A: 1, B: -1, C: diff },
+              displayEq: `x - y = ${diff}`,
+              hints: [
+                '「差」代表「大數減去小數（$-$）」。',
+                `用較大的數 $x$ 減去較小的數 $y$，結果是 $${diff}$，即 $x - y = ${diff}$。`
+              ]
+            };
+          },
+          () => {
+            const a = randInt(2, 5), b = randInt(2, 6);
+            const total = a * randInt(4, 9) + b * randInt(3, 8);
+            const items = [
+              { item1: '蘋果', item2: '橙', unit: '個' },
+              { item1: '原子筆', item2: '筆記簿', unit: '件' },
+              { item1: '麵包', item2: '牛奶', unit: '份' }
+            ];
+            const pair = pickRandom(items);
+            return {
+              id, level, levelName: 'Lv.1・購物總價',
+              sentence: `$${a}$ 個${pair.item1}和 $${b}$ 個${pair.item2}共 $${total}$ 元。`,
+              vars: `設每個${pair.item1}售 $${'x'}$ 元，每個${pair.item2}售 $${'y'}$ 元。`,
+              target: { A: a, B: b, C: total },
+              displayEq: `${a}x + ${b}y = ${total}`,
+              hints: [
+                `$${a}$ 個${pair.item1}的價錢是 $${a}x$ 元，$${b}$ 個${pair.item2}的價錢是 $${b}y$ 元。`,
+                `兩者總價相加等於 $${total}$，所以方程是 $${a}x + ${b}y = ${total}$。`
+              ]
+            };
+          },
+          () => {
+            const a = randInt(2, 6), b = randInt(2, 7);
+            const total = a * randInt(30, 60) + b * randInt(15, 30);
+            return {
+              id, level, levelName: 'Lv.1・門票總額',
+              sentence: `某展覽的 $${a}$ 位成人和 $${b}$ 位小童的總票價是 $${total}$ 元。`,
+              vars: '設每張成人票價為 $x$ 元，每張小童票價為 $y$ 元。',
+              target: { A: a, B: b, C: total },
+              displayEq: `${a}x + ${b}y = ${total}`,
+              hints: [
+                '先分別計算成人票總額（$人數 \\times 單價$）與小童票總額。',
+                `成人票共 $${a}x$ 元，小童票共 $${b}y$ 元，合共 $${a}x + ${b}y = ${total}$。`
+              ]
+            };
+          }
+        ];
+        return pickRandom(templates)();
+      }
+
+      if (level === 2) {
+        const templates = [
+          () => {
+            const more = randInt(3, 15);
+            return {
+              id, level, levelName: 'Lv.2・比較多少',
+              sentence: `較大的數比較小的數多 $${more}$。`,
+              vars: '設較大的數為 $x$，較小的數為 $y$。',
+              target: { A: 1, B: -1, C: more },
+              displayEq: `x - y = ${more}`,
+              hints: [
+                '「$x$ 比 $y$ 多」表示 $x$ 比較大，也就是「大數 $=$ 小數 $+$ 多出的數」或「大數 $-$ 小數 $=$ 多出的數」。',
+                `可以寫成 $x = y + ${more}$ 或 $x - y = ${more}$。`
+              ]
+            };
+          },
+          () => {
+            const less = randInt(4, 16);
+            return {
+              id, level, levelName: 'Lv.2・比較多少',
+              sentence: `較小的數比較大的數少 $${less}$。`,
+              vars: '設較大的數為 $x$，較小的數為 $y$。',
+              target: { A: 1, B: -1, C: less },
+              displayEq: `y = x - ${less}`,
+              hints: [
+                '小心主詞喔！「較小的數（$y$）比較大的數（$x$）少」，意思是 $y$ 等於 $x$ 減去少掉的部分。',
+                `把文字直接翻譯：$y = x - ${less}$（或者寫成 $x - y = ${less}$ 也完全等價）。`
+              ]
+            };
+          },
+          () => {
+            const older = randInt(2, 9);
+            return {
+              id, level, levelName: 'Lv.2・年齡差距',
+              sentence: `哥哥比弟弟年長 $${older}$ 歲。`,
+              vars: '設哥哥今年 $x$ 歲，弟弟今年 $y$ 歲。',
+              target: { A: 1, B: -1, C: older },
+              displayEq: `x - y = ${older}`,
+              hints: [
+                '「哥哥比弟弟年長」代表哥哥的歲數 $x$ 減去弟弟的歲數 $y$ 等於相差的歲數。',
+                `列式為 $x - y = ${older}$ 或 $x = y + ${older}$。`
+              ]
+            };
+          },
+          () => {
+            const diffPrice = randInt(5, 20);
+            return {
+              id, level, levelName: 'Lv.2・價格比較',
+              sentence: `一件外套比一條長褲貴 $${diffPrice}$ 元。`,
+              vars: '設外套售價為 $x$ 元，長褲售價為 $y$ 元。',
+              target: { A: 1, B: -1, C: diffPrice },
+              displayEq: `x - y = ${diffPrice}`,
+              hints: [
+                '「貴」代表價錢比較高，外套的價錢 $x$ 等於長褲的價錢 $y$ 再加上 $${diffPrice}$ 元。',
+                `列式為 $x = y + ${diffPrice}$ 或 $x - y = ${diffPrice}$。`
+              ]
+            };
+          }
+        ];
+        return pickRandom(templates)();
+      }
+
+      if (level === 3) {
+        const templates = [
+          () => {
+            const k = randInt(2, 6);
+            return {
+              id, level, levelName: 'Lv.3・倍數關係',
+              sentence: `較大的數是較小的數的 $${k}$ 倍。`,
+              vars: '設較大的數為 $x$，較小的數為 $y$。',
+              target: { A: 1, B: -k, C: 0 },
+              displayEq: `x = ${k}y`,
+              hints: [
+                '在代數中，「的幾倍」就是用「乘法」連接。',
+                `大數 $x$ 是小數 $y$ 的 $${k}$ 倍，寫作 $x = ${k}y$（或 $x - ${k}y = 0$）。`
+              ]
+            };
+          },
+          () => {
+            const k = randInt(2, 5);
+            return {
+              id, level, levelName: 'Lv.3・年齡倍數',
+              sentence: `爸爸今年的年齡剛好是兒子的 $${k}$ 倍。`,
+              vars: '設爸爸今年 $x$ 歲，兒子今年 $y$ 歲。',
+              target: { A: 1, B: -k, C: 0 },
+              displayEq: `x = ${k}y`,
+              hints: [
+                '「爸爸（$x$）是兒子（$y$）的幾倍」，把「是」換成「$=$」，「的幾倍」換成「$\\times ${k}$」。',
+                `方程為 $x = ${k}y$。`
+              ]
+            };
+          },
+          () => {
+            const k = randInt(2, 5);
+            return {
+              id, level, levelName: 'Lv.3・倍數關係',
+              sentence: `甲數恰好是乙數的 $${k}$ 倍。`,
+              vars: '設甲數為 $x$，乙數為 $y$。',
+              target: { A: 1, B: -k, C: 0 },
+              displayEq: `x = ${k}y`,
+              hints: [
+                `「甲數（$x$）是乙數（$y$）的 $${k}$ 倍」，即用乙數乘以 $${k}$ 就會等於甲數。`,
+                `直接列出 $x = ${k}y$ 或 $x - ${k}y = 0$ 即可。`
+              ]
+            };
+          }
+        ];
+        return pickRandom(templates)();
+      }
+
+      // Level 4: 倍數加減綜合
+      const templates = [
+        () => {
+          const k = randInt(2, 5), extra = randInt(1, 9);
+          return {
+            id, level, levelName: 'Lv.4・倍數多幾',
+            sentence: `較大的數是較小的數的 $${k}$ 倍多 $${extra}$。`,
+            vars: '設較大的數為 $x$，較小的數為 $y$。',
+            target: { A: 1, B: -k, C: extra },
+            displayEq: `x = ${k}y + ${extra}`,
+            hints: [
+              `先寫出「較小的數的 $${k}$ 倍」，也就是 $${k}y$。`,
+              `「多 $${extra}$」就是再加 $${extra}$，所以得到 $x = ${k}y + ${extra}$（或 $x - ${k}y = ${extra}$）。`
+            ]
+          };
+        },
+        () => {
+          const k = randInt(2, 5), less = randInt(1, 9);
+          return {
+            id, level, levelName: 'Lv.4・倍數少幾',
+            sentence: `較大的數是較小的數的 $${k}$ 倍少 $${less}$。`,
+            vars: '設較大的數為 $x$，較小的數為 $y$。',
+            target: { A: 1, B: -k, C: -less },
+            displayEq: `x = ${k}y - ${less}`,
+            hints: [
+              `先找出基準：「較小的數的 $${k}$ 倍」是 $${k}y$。`,
+              `「少 $${less}$」代表從 $${k}y$ 中減去 $${less}$，因此 $x = ${k}y - ${less}$。`
+            ]
+          };
+        },
+        () => {
+          const k = randInt(2, 4), extra = randInt(2, 8);
+          return {
+            id, level, levelName: 'Lv.4・綜合生活應用',
+            sentence: `籃球隊得分比排球隊得分的 $${k}$ 倍還多 $${extra}$ 分。`,
+            vars: '設籃球隊得 $x$ 分，排球隊得 $y$ 分。',
+            target: { A: 1, B: -k, C: extra },
+            displayEq: `x = ${k}y + ${extra}`,
+            hints: [
+              `排球隊得分的 $${k}$ 倍可寫作 $${k}y$。`,
+              `籃球隊得分 $x$ 比它多 $${extra}$ 分，所以 $x = ${k}y + ${extra}$。`
+            ]
+          };
+        }
+      ];
+      return pickRandom(templates)();
+    }
+
+    /*************************************************************************
+     * 5. 第二部分：完整聯立二元一次方程應用題生成器（難度 1 ～ 3）
+     *************************************************************************/
+    function buildPart2Question(level) {
+      const id = 'P2-' + Date.now() + '-' + randInt(100, 999);
+
+      if (level === 1) {
+        // 難度 1：代入消元法（其中一條為 x = ky 或 x = y + d）
+        const templates = [
+          () => {
+            const y = randInt(6, 15);
+            const k = randInt(2, 4);
+            const x = k * y;
+            const sum = x + y;
+            return {
+              id, level, levelName: '難度 1・代入消元法',
+              methodName: '代入消元法',
+              story: `農場裡養了白兔和黑兔共 $${sum}$ 隻，已知白兔的數量是黑兔的 $${k}$ 倍。求白兔和黑兔各有幾隻？`,
+              vars: '設白兔有 $x$ 隻，黑兔有 $y$ 隻。',
+              unitX: '隻', unitY: '隻',
+              eq1: { A: 1, B: 1, C: sum },
+              eq2: { A: 1, B: -k, C: 0 },
+              ansX: x, ansY: y,
+              hints: [
+                `總數為 $${sum}$ 隻可得 $x + y = ${sum}$；「白兔是黑兔的 $${k}$ 倍」可得 $x = ${k}y$。`,
+                `把第二條式的 $x = ${k}y$ 直接代入第一條式，變成 $${k}y + y = ${sum}$，即可先算出 $y$！`
+              ],
+              steps: [
+                `① 根據題意列出聯立方程：<br> $\\begin{cases} x + y = ${sum} & \\cdots (1) \\\\ x = ${k}y & \\cdots (2) \\end{cases}$`,
+                `② 將 $(2)$ 式代入 $(1)$ 式：<br> $${k}y + y = ${sum} \\implies ${k + 1}y = ${sum} \\implies y = ${y}$`,
+                `③ 將 $y = ${y}$ 代入 $(2)$ 式：<br> $x = ${k} \\times ${y} = ${x}$`,
+                `④ 答：白兔有 $${x}$ 隻，黑兔有 $${y}$ 隻。`
+              ]
+            };
+          },
+          () => {
+            const y = randInt(8, 18);
+            const diff = randInt(4, 12);
+            const x = y + diff;
+            const sum = x + y;
+            return {
+              id, level, levelName: '難度 1・代入消元法',
+              methodName: '代入消元法',
+              story: `兄妹兩人今年年齡總和是 $${sum}$ 歲，且哥哥比妹妹年長 $${diff}$ 歲。問兄妹兩人今年各幾歲？`,
+              vars: '設哥哥今年 $x$ 歲，妹妹今年 $y$ 歲。',
+              unitX: '歲', unitY: '歲',
+              eq1: { A: 1, B: 1, C: sum },
+              eq2: { A: 1, B: -1, C: diff },
+              ansX: x, ansY: y,
+              hints: [
+                `年齡總和是 $${sum}$ 歲 $\\rightarrow x + y = ${sum}$；哥哥比妹妹大 $${diff}$ 歲 $\\rightarrow x = y + ${diff}$。`,
+                `把 $x = y + ${diff}$ 代入第一條式，得到 $(y + ${diff}) + y = ${sum}$。`
+              ],
+              steps: [
+                `① 列出聯立方程：<br> $\\begin{cases} x + y = ${sum} & \\cdots (1) \\\\ x = y + ${diff} & \\cdots (2) \\end{cases}$`,
+                `② 將 $(2)$ 式代入 $(1)$ 式：<br> $(y + ${diff}) + y = ${sum} \\implies 2y = ${sum - diff} \\implies y = ${y}$`,
+                `③ 將 $y = ${y}$ 代入 $(2)$ 式：<br> $x = ${y} + ${diff} = ${x}$`,
+                `④ 答：哥哥今年 $${x}$ 歲，妹妹今年 $${y}$ 歲。`
+              ]
+            };
+          }
+        ];
+        return pickRandom(templates)();
+      }
+
+      if (level === 2) {
+        // 難度 2：直接加減消元法（相同係數可直接相加或相減消元）
+        const templates = [
+          () => {
+            const x = randInt(12, 25);
+            const y = randInt(5, 11);
+            const sum = x + y;
+            const diff = x - y;
+            return {
+              id, level, levelName: '難度 2・直接加減消元',
+              methodName: '直接加減消元法',
+              story: `一個長方形的長與寬之和為 $${sum}$ cm，長比寬多 $${diff}$ cm。求這個長方形的長和寬。`,
+              vars: '設長方形的長為 $x$ cm，寬為 $y$ cm。',
+              unitX: 'cm', unitY: 'cm',
+              eq1: { A: 1, B: 1, C: sum },
+              eq2: { A: 1, B: -1, C: diff },
+              ansX: x, ansY: y,
+              hints: [
+                `長與寬之和為 $${sum}$：$x + y = ${sum}$；長比寬多 $${diff}$：$x - y = ${diff}$。`,
+                `觀察兩條方程，$+y$ 與 $-y$ 剛好互為相反數！將 $(1) + (2)$ 就能直接消去 $y$。`
+              ],
+              steps: [
+                `① 列出聯立方程：<br> $\\begin{cases} x + y = ${sum} & \\cdots (1) \\\\ x - y = ${diff} & \\cdots (2) \\end{cases}$`,
+                `② $(1) + (2)$ 消去 $y$：<br> $2x = ${sum + diff} \\implies x = ${x}$`,
+                `③ 將 $x = ${x}$ 代入 $(1)$ 式：<br> $${x} + y = ${sum} \\implies y = ${y}$`,
+                `④ 答：長方形的長為 $${x}$ cm，寬為 $${y}$ cm。`
+              ]
+            };
+          },
+          () => {
+            const x = randInt(8, 16);
+            const y = randInt(5, 12);
+            const b1 = randInt(2, 4);
+            const b2 = randInt(b1 + 1, 6);
+            const c1 = 2 * x + b1 * y;
+            const c2 = 2 * x + b2 * y;
+            return {
+              id, level, levelName: '難度 2・直接加減消元',
+              methodName: '直接加減消元法',
+              story: `文具店裡，買 $2$ 支鋼筆和 $${b1}$ 本筆記簿共需 $${c1}$ 元；買 $2$ 支鋼筆和 $${b2}$ 本筆記簿則需 $${c2}$ 元。求每支鋼筆和每本筆記簿的售價。`,
+              vars: '設每支鋼筆售 $x$ 元，每本筆記簿售 $y$ 元。',
+              unitX: '元', unitY: '元',
+              eq1: { A: 2, B: b1, C: c1 },
+              eq2: { A: 2, B: b2, C: c2 },
+              ansX: x, ansY: y,
+              hints: [
+                `兩次購買都買了 $2$ 支鋼筆，所以兩條方程都有 $2x$！`,
+                `用第二條方程減去第一條方程 $(2) - (1)$，就可以把 $2x$ 消掉，先求出筆記簿 $y$ 的價錢。`
+              ],
+              steps: [
+                `① 列出聯立方程：<br> $\\begin{cases} 2x + ${b1}y = ${c1} & \\cdots (1) \\\\ 2x + ${b2}y = ${c2} & \\cdots (2) \\end{cases}$`,
+                `② $(2) - (1)$ 消去 $x$：<br> $${b2 - b1}y = ${c2 - c1} \\implies y = ${y}$`,
+                `③ 將 $y = ${y}$ 代入 $(1)$ 式：<br> $2x + ${b1 * y} = ${c1} \\implies 2x = ${2 * x} \\implies x = ${x}$`,
+                `④ 答：每支鋼筆 $${x}$ 元，每本筆記簿 $${y}$ 元。`
+              ]
+            };
+          }
+        ];
+        return pickRandom(templates)();
+      }
+
+      // 難度 3：需要乘倍數的加減消元法
+      const templates = [
+        () => {
+          const x = randInt(8, 18); // 私家車
+          const y = randInt(6, 15); // 電單車
+          const totalVehicles = x + y;
+          const totalWheels = 4 * x + 2 * y;
+          return {
+            id, level, levelName: '難度 3・倍增加減消元',
+            methodName: '倍增加減消元法',
+            story: `停車場內共停泊了私家車（$4$ 個輪子）和電單車（$2$ 個輪子）合共 $${totalVehicles}$ 輛，管理員點算後發現共有 $${totalWheels}$ 個輪子。問私家車和電單車各有幾輛？`,
+            vars: '設私家車有 $x$ 輛，電單車有 $y$ 輛。',
+            unitX: '輛', unitY: '輛',
+            eq1: { A: 1, B: 1, C: totalVehicles },
+            eq2: { A: 4, B: 2, C: totalWheels },
+            ansX: x, ansY: y,
+            hints: [
+              `車輛總數：$x + y = ${totalVehicles}$；輪子總數：$4x + 2y = ${totalWheels}$。`,
+              `將第一條方程全式乘以 $2$，變成 $2x + 2y = ${2 * totalVehicles}$，再與第二條方程相減即可消去 $y$！`
+            ],
+            steps: [
+              `① 列出聯立方程：<br> $\\begin{cases} x + y = ${totalVehicles} & \\cdots (1) \\\\ 4x + 2y = ${totalWheels} & \\cdots (2) \\end{cases}$`,
+              `② 將 $(1) \\times 2$ 得：<br> $2x + 2y = ${2 * totalVehicles} \\cdots (3)$`,
+              `③ $(2) - (3)$ 消去 $y$：<br> $2x = ${totalWheels - 2 * totalVehicles} \\implies x = ${x}$`,
+              `④ 將 $x = ${x}$ 代入 $(1)$ 式得 $y = ${y}$。答：私家車有 $${x}$ 輛，電單車有 $${y}$ 輛。`
+            ]
+          };
+        },
+        () => {
+          const x = randInt(40, 70); // 成人票
+          const y = randInt(20, 35); // 小童票
+          const c1 = 3 * x + 2 * y;
+          const c2 = 2 * x + 5 * y;
+          return {
+            id, level, levelName: '難度 3・倍增加減消元',
+            methodName: '倍增加減消元法',
+            story: `科學館售票處中，$3$ 張成人票和 $2$ 張小童票共售 $${c1}$ 元；而 $2$ 張成人票和 $5$ 張小童票共售 $${c2}$ 元。求每張成人票和每張小童票的售價。`,
+            vars: '設每張成人票售 $x$ 元，每張小童票售 $y$ 元。',
+            unitX: '元', unitY: '元',
+            eq1: { A: 3, B: 2, C: c1 },
+            eq2: { A: 2, B: 5, C: c2 },
+            ansX: x, ansY: y,
+            hints: [
+              `列出兩條方程：$3x + 2y = ${c1}$ 與 $2x + 5y = ${c2}$。`,
+              `找最小公倍數：把第一條式乘以 $2$（得 $6x + 4y = ${2 * c1}$），第二條式乘以 $3$（得 $6x + 15y = ${3 * c2}$），兩式相減就能消去 $6x$！`
+            ],
+            steps: [
+              `① 列出聯立方程：<br> $\\begin{cases} 3x + 2y = ${c1} & \\cdots (1) \\\\ 2x + 5y = ${c2} & \\cdots (2) \\end{cases}$`,
+              `② $(1) \\times 2$ 得 $6x + 4y = ${2 * c1} \\cdots (3)$；<br> $(2) \\times 3$ 得 $6x + 15y = ${3 * c2} \\cdots (4)$`,
+              `③ $(4) - (3)$ 消去 $x$：<br> $11y = ${3 * c2 - 2 * c1} \\implies y = ${y}$`,
+              `④ 將 $y = ${y}$ 代入 $(1)$ 式得 $3x = ${3 * x} \\implies x = ${x}$。答：成人票 $${x}$ 元，小童票 $${y}$ 元。`
+            ]
+          };
+        }
+      ];
+      return pickRandom(templates)();
+    }
+
+    /*************************************************************************
+     * 6. 介面渲染、分頁切換與互動控制
+     *************************************************************************/
+    function switchMode(mode) {
+      state.mode = mode;
+      const tab1 = document.getElementById('tab-part1');
+      const tab2 = document.getElementById('tab-part2');
+      const sec1 = document.getElementById('section-part1');
+      const sec2 = document.getElementById('section-part2');
+
+      if (mode === 'part1') {
+        tab1.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-sage-700 shadow-xs';
+        tab1.querySelector('span').className = 'w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold';
+        tab2.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-medium transition cursor-pointer text-muted hover:text-ink';
+        tab2.querySelector('span').className = 'w-6 h-6 rounded-full bg-stone-200/80 text-stone-600 text-xs flex items-center justify-center font-bold';
+        sec1.classList.remove('hidden');
+        sec2.classList.add('hidden');
+        setActiveTarget('p1-input');
+      } else {
+        tab2.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-sage-700 shadow-xs';
+        tab2.querySelector('span').className = 'w-6 h-6 rounded-full bg-sage-100 text-sage-700 text-xs flex items-center justify-center font-bold';
+        tab1.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm sm:text-base font-medium transition cursor-pointer text-muted hover:text-ink';
+        tab1.querySelector('span').className = 'w-6 h-6 rounded-full bg-stone-200/80 text-stone-600 text-xs flex items-center justify-center font-bold';
+        sec2.classList.remove('hidden');
+        sec1.classList.add('hidden');
+        setActiveTarget('p2-eq1');
+      }
+    }
+
+    function setPart1Level(lvl) {
+      state.p1Level = lvl;
+      updateLevelButtons();
+      generatePart1Question();
+    }
+
+    function setPart2Level(lvl) {
+      state.p2Level = lvl;
+      updateLevelButtons();
+      generatePart2Question();
+    }
+
+    function updateLevelButtons() {
+      document.querySelectorAll('.p1-lvl-btn').forEach(btn => {
+        const lvl = Number(btn.dataset.p1Lvl);
+        if (lvl === state.p1Level) {
+          btn.className = 'p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border bg-sage-500 text-white border-sage-500 shadow-2xs transition cursor-pointer';
+        } else {
+          btn.className = 'p1-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border bg-white text-muted hover:text-ink border-stone-200 hover:border-sage-300 transition cursor-pointer';
+        }
+      });
+
+      document.querySelectorAll('.p2-lvl-btn').forEach(btn => {
+        const lvl = Number(btn.dataset.p2Lvl);
+        if (lvl === state.p2Level) {
+          btn.className = 'p2-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border bg-sage-500 text-white border-sage-500 shadow-2xs transition cursor-pointer';
+        } else {
+          btn.className = 'p2-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border bg-white text-muted hover:text-ink border-stone-200 hover:border-sage-300 transition cursor-pointer';
+        }
+      });
+    }
+
+    function loadPart1Question(q, isRetry = false) {
+      state.p1Current = q;
+      state.p1HintStep = 0;
+      state.p1Solved = false;
+
+      document.getElementById('p1-badge').textContent = q.levelName;
+      document.getElementById('p1-retry-tag').classList.toggle('hidden', !isRetry);
+      document.getElementById('p1-sentence').innerHTML = q.sentence;
+      document.getElementById('p1-vars').innerHTML = q.vars;
+
+      const input = document.getElementById('p1-input');
+      input.value = '';
+      input.disabled = false;
+      document.getElementById('p1-preview').textContent = '尚未輸入';
+
+      document.getElementById('p1-hints-box').classList.add('hidden');
+      document.getElementById('p1-hint-1').classList.add('hidden');
+      document.getElementById('p1-hint-2').classList.add('hidden');
+      document.getElementById('p1-feedback').classList.add('hidden');
+
+      document.getElementById('p1-submit-btn').classList.remove('hidden');
+      document.getElementById('p1-next-btn').classList.add('hidden');
+
+      setActiveTarget('p1-input');
+      renderMathInElementSafe(document.getElementById('p1-card'));
+    }
+
+    function generatePart1Question() {
+      const q = buildPart1Question(state.p1Level);
+      loadPart1Question(q, false);
+    }
+
+    function loadPart2Question(q, isRetry = false) {
+      state.p2Current = q;
+      state.p2HintStep = 0;
+      state.p2Solved = false;
+
+      document.getElementById('p2-badge').textContent = q.levelName;
+      document.getElementById('p2-retry-tag').classList.toggle('hidden', !isRetry);
+      document.getElementById('p2-story').innerHTML = q.story;
+      document.getElementById('p2-vars').innerHTML = q.vars;
+
+      ['p2-eq1', 'p2-eq2', 'p2-ans-x', 'p2-ans-y'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = '';
+        el.disabled = false;
+      });
+      document.getElementById('p2-eq1-preview').textContent = '—';
+      document.getElementById('p2-eq2-preview').textContent = '—';
+      document.getElementById('p2-unit-x').textContent = q.unitX || '';
+      document.getElementById('p2-unit-y').textContent = q.unitY || '';
+
+      document.getElementById('p2-hints-box').classList.add('hidden');
+      document.getElementById('p2-hint-1').classList.add('hidden');
+      document.getElementById('p2-hint-2').classList.add('hidden');
+      document.getElementById('p2-eq-feedback').classList.add('hidden');
+      document.getElementById('p2-feedback').classList.add('hidden');
+      document.getElementById('p2-solution-box').classList.add('hidden');
+
+      document.getElementById('p2-check-eq-btn').classList.remove('hidden');
+      document.getElementById('p2-submit-btn').classList.remove('hidden');
+      document.getElementById('p2-next-btn').classList.add('hidden');
+
+      setActiveTarget('p2-eq1');
+      renderMathInElementSafe(document.getElementById('p2-card'));
+    }
+
+    function generatePart2Question() {
+      const q = buildPart2Question(state.p2Level);
+      loadPart2Question(q, false);
+    }
+
+    /*************************************************************************
+     * 7. 提示、答題檢查、回饋與跳過邏輯
+     *************************************************************************/
+    function showPart1Hint() {
+      const q = state.p1Current;
+      if (!q) return;
+      const box = document.getElementById('p1-hints-box');
+      box.classList.remove('hidden');
+
+      if (state.p1HintStep === 0) {
+        state.p1HintStep = 1;
+        document.getElementById('p1-hint-1-text').innerHTML = q.hints[0];
+        document.getElementById('p1-hint-1').classList.remove('hidden');
+      } else if (state.p1HintStep === 1) {
+        state.p1HintStep = 2;
+        document.getElementById('p1-hint-2-text').innerHTML = q.hints[1];
+        document.getElementById('p1-hint-2').classList.remove('hidden');
+      }
+      renderMathInElementSafe(box);
+    }
+
+    function showPart2Hint() {
+      const q = state.p2Current;
+      if (!q) return;
+      const box = document.getElementById('p2-hints-box');
+      box.classList.remove('hidden');
+
+      if (state.p2HintStep === 0) {
+        state.p2HintStep = 1;
+        document.getElementById('p2-hint-1-text').innerHTML = q.hints[0];
+        document.getElementById('p2-hint-1').classList.remove('hidden');
+      } else if (state.p2HintStep === 1) {
+        state.p2HintStep = 2;
+        document.getElementById('p2-hint-2-text').innerHTML = q.hints[1];
+        document.getElementById('p2-hint-2').classList.remove('hidden');
+      }
+      renderMathInElementSafe(box);
+    }
+
+    function togglePart2Solution() {
+      const q = state.p2Current;
+      if (!q) return;
+      const box = document.getElementById('p2-solution-box');
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('p2-method-badge').textContent = q.methodName;
+        document.getElementById('p2-solution-steps').innerHTML = q.steps.map(s => `<div class="p-2.5 rounded-xl bg-white/80 border border-sage-100">${s}</div>`).join('');
+        box.classList.remove('hidden');
+        renderMathInElementSafe(box);
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function triggerCelebration(originEl) {
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0 };
+      const icons = ['⭐', '✨', '🎉', '🌟', '💚'];
+      for (let i = 0; i < 10; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-particle text-xl';
+        span.textContent = pickRandom(icons);
+        span.style.left = (rect.left + rect.width / 2 + randInt(-60, 60)) + 'px';
+        span.style.top = (rect.top + randInt(-10, 20)) + 'px';
+        span.style.animationDelay = (i * 0.04) + 's';
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1250);
+      }
+    }
+
+    function updateStatsUI() {
+      document.getElementById('stat-stars').textContent = state.stars;
+      document.getElementById('stat-streak').textContent = state.streak;
+    }
+
+    function checkPart1() {
+      const q = state.p1Current;
+      const inputVal = document.getElementById('p1-input').value.trim();
+      const fb = document.getElementById('p1-feedback');
+      const card = document.getElementById('p1-card');
+
+      if (!inputVal) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-amber-50 border border-amber-200 text-amber-800';
+        fb.innerHTML = '😊 先點擊右側數學鍵盤輸入你的方程式，再按「檢查答案」喔！';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const res = areEquationsEquivalent(inputVal, q.target);
+      if (!res.valid) {
+        state.streak = 0;
+        updateStatsUI();
+        addToBacklog('part1', q, '算式格式未完整');
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-coral-50 border border-coral-200 text-coral-700';
+        fb.innerHTML = '🤔 這個算式似乎還不完整喔！請確認裡面包含等號 <b>$=$</b>，並且有未知數 <b>$x$</b> 或 <b>$y$</b>。';
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+        return;
+      }
+
+      if (res.equal) {
+        if (!state.p1Solved) {
+          state.stars += 1;
+          state.streak += 1;
+          state.p1Solved = true;
+          updateStatsUI();
+          removeFromBacklog(q.id);
+          triggerCelebration(document.getElementById('p1-submit-btn'));
+        }
+        document.getElementById('p1-input').disabled = true;
+        document.getElementById('p1-submit-btn').classList.add('hidden');
+        document.getElementById('p1-next-btn').classList.remove('hidden');
+
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-sage-50 border border-sage-200 text-sage-800 space-y-1';
+        fb.innerHTML = `
+          <div class="font-bold text-base">🎉 ${pickRandom(PRAISE_MESSAGES)}</div>
+          <div class="text-sm">標準參考寫法為：$${q.displayEq}$。你已經準備好迎接下一題了！</div>
+        `;
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+      } else {
+        state.streak = 0;
+        updateStatsUI();
+        addToBacklog('part1', q, '尚未答對');
+
+        card.classList.remove('animate-gentle-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-gentle-shake');
+
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-coral-50/90 border border-coral-200 text-coral-800 space-y-1.5';
+        fb.innerHTML = `
+          <div class="font-bold">💛 ${pickRandom(ENCOURAGE_MESSAGES)}</div>
+          <div class="text-sm text-ink/80">小提醒：${q.hints[0]}（已幫你將這題收入右上角「待完成題目箱」，你可以繼續重試或先跳過。）</div>
+        `;
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+      }
+    }
+
+    function nextPart1AfterSuccess() {
+      // 連續答對 3 題時自動溫和進階一級
+      if (state.streak > 0 && state.streak % 3 === 0 && state.p1Level < 4) {
+        state.p1Level += 1;
+        updateLevelButtons();
+      }
+      generatePart1Question();
+    }
+
+    function skipPart1() {
+      if (!state.p1Solved && state.p1Current) {
+        addToBacklog('part1', state.p1Current, '已跳過');
+      }
+      generatePart1Question();
+    }
+
+    // 獨立檢查第二部分步驟一的兩條聯立方程
+    function checkPart2EquationsOnly() {
+      const q = state.p2Current;
+      if (!q) return;
+      const eq1Str = document.getElementById('p2-eq1').value.trim();
+      const eq2Str = document.getElementById('p2-eq2').value.trim();
+      const eqFb = document.getElementById('p2-eq-feedback');
+      const card = document.getElementById('p2-card');
+
+      if (!eq1Str || !eq2Str) {
+        eqFb.className = 'flex-1 rounded-2xl px-4 py-3 text-sm bg-amber-50 border border-amber-200 text-amber-800';
+        eqFb.innerHTML = '😊 請先輸入「方程 ①」和「方程 ②」兩條算式，再按檢查喔！';
+        eqFb.classList.remove('hidden');
+        return;
+      }
+
+      const r11 = areEquationsEquivalent(eq1Str, q.eq1);
+      const r22 = areEquationsEquivalent(eq2Str, q.eq2);
+      const r12 = areEquationsEquivalent(eq1Str, q.eq2);
+      const r21 = areEquationsEquivalent(eq2Str, q.eq1);
+
+      if (!r11.valid || !r22.valid) {
+        eqFb.className = 'flex-1 rounded-2xl px-4 py-3 text-sm bg-coral-50 border border-coral-200 text-coral-700';
+        eqFb.innerHTML = '🤔 其中一條方程格式還不完整，請確認每條算式都包含等號 <b>$=$</b> 與未知數 <b>$x, y$</b>！';
+        eqFb.classList.remove('hidden');
+        renderMathInElementSafe(eqFb);
+        return;
+      }
+
+      const eqsCorrect = (r11.equal && r22.equal) || (r12.equal && r21.equal);
+      if (eqsCorrect) {
+        eqFb.className = 'flex-1 rounded-2xl px-4 py-3 text-sm bg-sage-50 border border-sage-200 text-sage-800 font-medium';
+        eqFb.innerHTML = '✅ 聯立方程完全正確！現在可以安心進行步驟二，解出 $x$ 和 $y$ 啦！';
+        eqFb.classList.remove('hidden');
+        renderMathInElementSafe(eqFb);
+        // 自動將輸入焦點切換至步驟二的 x 欄位，方便繼續作答
+        focusInputBox('p2-ans-x');
+      } else {
+        card.classList.remove('animate-gentle-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-gentle-shake');
+
+        eqFb.className = 'flex-1 rounded-2xl px-4 py-3 text-sm bg-coral-50 border border-coral-200 text-coral-800';
+        eqFb.innerHTML = `💛 方程還差一點點喔！小提醒：${q.hints[0]}`;
+        eqFb.classList.remove('hidden');
+        renderMathInElementSafe(eqFb);
+      }
+    }
+
+    function checkPart2() {
+      const q = state.p2Current;
+      const eq1Str = document.getElementById('p2-eq1').value.trim();
+      const eq2Str = document.getElementById('p2-eq2').value.trim();
+      const ansXStr = document.getElementById('p2-ans-x').value.trim();
+      const ansYStr = document.getElementById('p2-ans-y').value.trim();
+      const fb = document.getElementById('p2-feedback');
+      const card = document.getElementById('p2-card');
+
+      if (!eq1Str || !eq2Str) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-amber-50 border border-amber-200 text-amber-800';
+        fb.innerHTML = '😊 請先在左側完成「方程 ①」和「方程 ②」兩條算式喔！';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      // 允許學生將兩條方程以任意順序填寫在 ① 或 ②
+      const r11 = areEquationsEquivalent(eq1Str, q.eq1);
+      const r22 = areEquationsEquivalent(eq2Str, q.eq2);
+      const r12 = areEquationsEquivalent(eq1Str, q.eq2);
+      const r21 = areEquationsEquivalent(eq2Str, q.eq1);
+
+      if (!r11.valid || !r22.valid) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-coral-50 border border-coral-200 text-coral-700';
+        fb.innerHTML = '🤔 其中一條方程的格式好像不太完整，請確認每條方程都有 <b>$=$</b> 與未知數 <b>$x, y$</b>！';
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+        return;
+      }
+
+      const eqsCorrect = (r11.equal && r22.equal) || (r12.equal && r21.equal);
+      if (!eqsCorrect) {
+        state.streak = 0;
+        updateStatsUI();
+        addToBacklog('part2', q, '列式待修正');
+
+        card.classList.remove('animate-gentle-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-gentle-shake');
+
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-coral-50/90 border border-coral-200 text-coral-800 space-y-1.5';
+        fb.innerHTML = `
+          <div class="font-bold">💛 ${pickRandom(ENCOURAGE_MESSAGES)}</div>
+          <div class="text-sm text-ink/80">目前步驟一的兩條方程還有一點偏差喔！提示：${q.hints[0]}</div>
+        `;
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+        return;
+      }
+
+      // 聯立方程完全正確，接著核對數值解
+      const userX = parseFloat(ansXStr);
+      const userY = parseFloat(ansYStr);
+      if (isNaN(userX) || isNaN(userY)) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-amber-50 border border-amber-200 text-amber-800';
+        fb.innerHTML = '✨ 太棒了，兩條方程都列對了！接著請在步驟二填入 $x$ 和 $y$ 的數值解吧！';
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+        return;
+      }
+
+      const ansCorrect = Math.abs(userX - q.ansX) < 1e-4 && Math.abs(userY - q.ansY) < 1e-4;
+      if (ansCorrect) {
+        if (!state.p2Solved) {
+          state.stars += 2;
+          state.streak += 1;
+          state.p2Solved = true;
+          updateStatsUI();
+          removeFromBacklog(q.id);
+          triggerCelebration(document.getElementById('p2-submit-btn'));
+        }
+
+        ['p2-eq1', 'p2-eq2', 'p2-ans-x', 'p2-ans-y'].forEach(id => {
+          document.getElementById(id).disabled = true;
+        });
+        document.getElementById('p2-check-eq-btn').classList.add('hidden');
+        document.getElementById('p2-eq-feedback').classList.add('hidden');
+        document.getElementById('p2-submit-btn').classList.add('hidden');
+        document.getElementById('p2-next-btn').classList.remove('hidden');
+
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-sage-50 border border-sage-200 text-sage-800 space-y-1';
+        fb.innerHTML = `
+          <div class="font-bold text-base">🏆 完美破關！${pickRandom(PRAISE_MESSAGES)}</div>
+          <div class="text-sm">從列方程到運用「${q.methodName}」求得 $x = ${q.ansX}$、$y = ${q.ansY}$ 全部正確！獲得 2 顆星星！</div>
+        `;
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+      } else {
+        state.streak = 0;
+        updateStatsUI();
+        addToBacklog('part2', q, '計算待修正');
+
+        card.classList.remove('animate-gentle-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-gentle-shake');
+
+        fb.className = 'rounded-2xl p-4 sm:p-5 bg-amber-50 border border-amber-200 text-amber-900 space-y-1.5';
+        fb.innerHTML = `
+          <div class="font-bold">👏 兩條方程都列對了，非常厲害！</div>
+          <div class="text-sm">不過解出來的 $x$ 或 $y$ 數值還差一點點，再檢查一下消元或加減正負號吧！（提示：${q.hints[1]}）</div>
+        `;
+        fb.classList.remove('hidden');
+        renderMathInElementSafe(fb);
+      }
+    }
+
+    function nextPart2AfterSuccess() {
+      if (state.streak > 0 && state.streak % 2 === 0 && state.p2Level < 3) {
+        state.p2Level += 1;
+        updateLevelButtons();
+      }
+      generatePart2Question();
+    }
+
+    function skipPart2() {
+      if (!state.p2Solved && state.p2Current) {
+        addToBacklog('part2', state.p2Current, '已跳過');
+      }
+      generatePart2Question();
+    }
+
+    /*************************************************************************
+     * 8. 待完成題目箱（錯題與跳過題目回顧系統）
+     *************************************************************************/
+    function addToBacklog(part, questionObj, reason) {
+      const existing = state.backlog.find(item => item.question.id === questionObj.id);
+      if (existing) {
+        existing.reason = reason;
+      } else {
+        state.backlog.unshift({
+          part,
+          question: questionObj,
+          reason
+        });
+      }
+      renderBacklogUI();
+    }
+
+    function removeFromBacklog(questionId) {
+      state.backlog = state.backlog.filter(item => item.question.id !== questionId);
+      renderBacklogUI();
+    }
+
+    function toggleBacklogDrawer(open) {
+      const overlay = document.getElementById('backlog-overlay');
+      const drawer = document.getElementById('backlog-drawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        renderBacklogUI();
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function renderBacklogUI() {
+      const badge = document.getElementById('backlog-badge');
+      const list = document.getElementById('backlog-list');
+      badge.textContent = state.backlog.length;
+
+      if (state.backlog.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-12 px-4 space-y-2">
+            <div class="text-4xl">🌿</div>
+            <div class="font-bold text-ink">目前沒有待完成的題目</div>
+            <p class="text-xs text-muted">所有挑戰過的題目都完成了，繼續保持吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.backlog.map((item, idx) => {
+        const isP1 = item.part === 'part1';
+        const title = isP1 ? item.question.sentence : item.question.story;
+        const partLabel = isP1 ? '單句翻譯機' : '實戰解題館';
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-stone-200/90 shadow-2xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isP1 ? 'bg-sage-50 text-sage-700' : 'bg-amber-50 text-amber-700'}">
+                ${partLabel}・${item.question.levelName}
+              </span>
+              <span class="text-xs text-amber-600 font-medium">${item.reason}</span>
+            </div>
+            <p class="text-sm text-ink font-medium line-clamp-3 leading-relaxed">${title}</p>
+            <div class="pt-1 flex justify-end">
+              <button onclick="resumeBacklogItem(${idx})"
+                class="px-3.5 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition cursor-pointer">
+                立即重戰這題 →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderMathInElementSafe(list);
+    }
+
+    function resumeBacklogItem(index) {
+      const item = state.backlog[index];
+      if (!item) return;
+      toggleBacklogDrawer(false);
+      if (item.part === 'part1') {
+        switchMode('part1');
+        state.p1Level = item.question.level;
+        updateLevelButtons();
+        loadPart1Question(item.question, true);
+      } else {
+        switchMode('part2');
+        state.p2Level = item.question.level;
+        updateLevelButtons();
+        loadPart2Question(item.question, true);
+      }
+    }
+
+    /*************************************************************************
+     * 9. 頁面初始化
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      mountMathKeypads();
+      updateLevelButtons();
+      generatePart1Question();
+      generatePart2Question();
+      renderBacklogUI();
+      renderMathInElementSafe(document.body);
+    });
+  </script>
+</body>
+</html>
